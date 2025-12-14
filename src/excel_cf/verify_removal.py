@@ -40,5 +40,18 @@ def verify_removal(filename):
 
         print()
 
+def main():
+    """Main entry point for the script."""
+    import sys
+
+    if len(sys.argv) < 2:
+        filename = 'sample_rota_formatted_no_cf.xlsx'
+        print(f"Using default filename: {filename}")
+    else:
+        filename = sys.argv[1]
+
+    verify_removal(filename)
+
+
 if __name__ == '__main__':
-    verify_removal('sample_rota_formatted_no_cf.xlsx')
+    main()

@@ -47,5 +47,10 @@ def create_sample_file():
     print(f"  - Formatting Key: Contains values H, LC, E, T, S in column A")
     print(f"  - Rota: Contains a 7-day rota with sample data")
 
-if __name__ == '__main__':
+def main():
+    """Main entry point for the script."""
     create_sample_file()
+
+
+if __name__ == '__main__':
+    main()

@@ -1,29 +1,52 @@
-# Excel Conditional Formatting Scripts
+# Excel Conditional Formatting Tools
 
-A collection of Python scripts for managing conditional formatting in Excel files.
+A Python package for managing conditional formatting in Excel files.
 
-## Available Scripts
+## Installation
 
-1. **apply_conditional_formatting.py** - Apply color-coded conditional formatting based on a formatting key
-2. **remove_conditional_formatting.py** - Remove conditional formatting from sheets
-3. **create_sample.py** - Generate a sample Excel file for testing
-4. **verify_formatting.py** - Verify formatting was applied correctly
-5. **verify_removal.py** - Verify formatting was removed correctly
+### From PyPI (when published)
+```bash
+pip install excel-cf
+```
+
+### From Source
+```bash
+# Clone the repository
+git clone https://github.com/stephendoyle/excel-cf.git
+cd excel-cf
+
+# Install in development mode
+pip install -e .
+
+# Or install normally
+pip install .
+```
+
+### Development Installation
+```bash
+# Install with development dependencies
+pip install -e ".[dev]"
+```
+
+## Available Commands
+
+After installation, the following commands are available:
+
+1. **excel-cf-apply** - Apply color-coded conditional formatting based on a formatting key
+2. **excel-cf-remove** - Remove conditional formatting from sheets
+3. **excel-cf-create-sample** - Generate a sample Excel file for testing
+4. **excel-cf-verify** - Verify formatting was applied correctly
+5. **excel-cf-verify-removal** - Verify formatting was removed correctly
 
 ## Requirements
 
-- Python 3.x
-- openpyxl library
-
-Install dependencies:
-```bash
-pip3 install openpyxl
-```
+- Python 3.8 or higher
+- openpyxl library (automatically installed)
 
 ## Usage
 
 ```bash
-python3 apply_conditional_formatting.py <excel_filename> [options]
+excel-cf-apply <excel_filename> [options]
 ```
 
 ### Command Line Options
@@ -43,16 +66,16 @@ Your Excel file must have exactly two sheets:
 
 ```bash
 # Use default sheet names ("Legend" and "Rota")
-python3 apply_conditional_formatting.py my_rota.xlsx
+excel-cf-apply my_rota.xlsx
 
 # Specify custom sheet names
-python3 apply_conditional_formatting.py my_file.xlsx --key-sheet "Keys" --target-sheet "Schedule"
+excel-cf-apply my_file.xlsx --key-sheet "Keys" --target-sheet "Schedule"
 
 # Use existing colors from the key sheet (preserves manual color choices)
-python3 apply_conditional_formatting.py my_file.xlsx --use-existing-colors
+excel-cf-apply my_file.xlsx --use-existing-colors
 
 # Combine custom sheet names with existing colors
-python3 apply_conditional_formatting.py my_file.xlsx --key-sheet "Formatting Key" --use-existing-colors
+excel-cf-apply my_file.xlsx --key-sheet "Formatting Key" --use-existing-colors
 ```
 
 This will create a new file called `<filename>_formatted.xlsx` with conditional formatting applied.
@@ -80,7 +103,7 @@ If you have more than 25 unique values, colors will be reused.
 A sample file generator is included:
 
 ```bash
-python3 create_sample.py
+excel-cf-create-sample
 ```
 
 This creates `sample_rota.xlsx` with:
@@ -124,19 +147,19 @@ Remove conditional formatting from an Excel file while preserving all data and d
 **Usage:**
 ```bash
 # Remove formatting from all sheets
-python3 remove_conditional_formatting.py <excel_filename>
+excel-cf-remove <excel_filename>
 
 # Remove formatting from specific sheet only
-python3 remove_conditional_formatting.py <excel_filename> <sheet_name>
+excel-cf-remove <excel_filename> <sheet_name>
 ```
 
 **Examples:**
 ```bash
 # Remove from all sheets
-python3 remove_conditional_formatting.py my_file.xlsx
+excel-cf-remove my_file.xlsx
 
 # Remove from "Rota" sheet only
-python3 remove_conditional_formatting.py my_file.xlsx "Rota"
+excel-cf-remove my_file.xlsx "Rota"
 ```
 
 **Features:**
@@ -158,12 +181,12 @@ Verification scripts are included to check formatting operations:
 
 **After applying formatting:**
 ```bash
-python3 verify_formatting.py
+excel-cf-verify [filename]
 ```
 
 **After removing formatting:**
 ```bash
-python3 verify_removal.py
+excel-cf-verify-removal [filename]
 ```
 
 These will show:

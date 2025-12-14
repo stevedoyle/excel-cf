@@ -40,5 +40,18 @@ def verify_formatting(filename):
             row_data.append(str(value))
         print(f"  Row {row_idx}: {' | '.join(row_data)}")
 
+def main():
+    """Main entry point for the script."""
+    import sys
+
+    if len(sys.argv) < 2:
+        filename = 'sample_rota_formatted.xlsx'
+        print(f"Using default filename: {filename}")
+    else:
+        filename = sys.argv[1]
+
+    verify_formatting(filename)
+
+
 if __name__ == '__main__':
-    verify_formatting('sample_rota_formatted.xlsx')
+    main()

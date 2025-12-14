@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "excel-cf"
+version = "1.0.0"
+description = "A collection of Python scripts for managing conditional formatting in Excel files"
+readme = "README.md"
+requires-python = ">=3.8"
+license = "MIT"
+authors = [
+    {name = "Stephen Doyle", email = "stephendoyle75@gmail.com"}
+]
+keywords = ["excel", "openpyxl", "conditional-formatting", "spreadsheet"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Spreadsheet",
+]
+
+dependencies = [
+    "openpyxl>=3.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "black>=23.0",
+    "flake8>=6.0",
+]
+
+[project.scripts]
+excel-cf-apply = "excel_cf.apply_conditional_formatting:main"
+excel-cf-remove = "excel_cf.remove_conditional_formatting:main"
+excel-cf-create-sample = "excel_cf.create_sample:main"
+excel-cf-verify = "excel_cf.verify_formatting:main"
+excel-cf-verify-removal = "excel_cf.verify_removal:main"
+
+[project.urls]
+Homepage = "https://github.com/stephendoyle/excel-cf"
+Repository = "https://github.com/stephendoyle/excel-cf"
+Issues = "https://github.com/stephendoyle/excel-cf/issues"
+
+[tool.setuptools]
+packages = ["excel_cf"]
+
+[tool.setuptools.package-dir]
+excel_cf = "src/excel_cf"
+
+[tool.black]
+line-length = 100
+target-version = ['py38', 'py39', 'py310', 'py311']
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
