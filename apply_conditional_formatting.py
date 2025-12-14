@@ -55,7 +55,7 @@ def get_color_palette():
 
 def read_formatting_key(worksheet):
     """
-    Read unique values from all cells in the Legend sheet.
+    Read unique values from columns A-C in the Legend sheet.
 
     Returns:
         Tuple of (values_list, positions_list) where positions are (row, col) tuples
@@ -63,8 +63,8 @@ def read_formatting_key(worksheet):
     values = []
     positions = []
 
-    # Iterate through all cells in the used range
-    for row in worksheet.iter_rows():
+    # Iterate through columns A-C only (columns 1-3)
+    for row in worksheet.iter_rows(min_col=1, max_col=3):
         for cell in row:
             if cell.value is not None and cell.value != '':
                 value = str(cell.value)
@@ -90,11 +90,21 @@ def read_existing_colors(worksheet, positions):
     colors_map = {}
     for idx, (row, col) in enumerate(positions):
         cell = worksheet.cell(row=row, column=col)
-        if cell.fill and cell.fill.start_color and cell.fill.start_color.rgb:
-            color = cell.fill.start_color.rgb
-            # Filter out default/no colors
-            if color not in ['00000000', 'FFFFFFFF', None]:
-                colors_map[idx] = color
+        if cell.fill and cell.fill.start_color:
+            try:
+                # Get the RGB value
+                color = cell.fill.start_color.rgb
+                if color is not None:
+                    # Convert to string if it's not already
+                    color_str = str(color) if not isinstance(color, str) else color
+                    # Validate it's a proper hex color (8 characters, starts with FF or alphanumeric)
+                    if (len(color_str) == 8 and
+                        all(c in '0123456789ABCDEFabcdef' for c in color_str) and
+                        color_str not in ['00000000', 'FFFFFFFF']):
+                        colors_map[idx] = color_str.upper()
+            except (AttributeError, ValueError, TypeError):
+                # Skip cells with invalid color data
+                continue
     return colors_map
 
 

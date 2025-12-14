@@ -36,7 +36,7 @@ python3 apply_conditional_formatting.py <excel_filename> [options]
 
 Your Excel file must have exactly two sheets:
 
-1. **Legend sheet** (default name: "Legend") - Contains the list of unique values in any cells (the script reads all non-empty cells)
+1. **Legend sheet** (default name: "Legend") - Contains the list of unique values in columns A-C (the script reads all non-empty cells in these columns)
 2. **Target sheet** (default name: "Rota") - The sheet where conditional formatting will be applied
 
 ### Examples
@@ -59,9 +59,9 @@ This will create a new file called `<filename>_formatted.xlsx` with conditional 
 
 ## How It Works
 
-1. The script reads all non-empty cells from the Legend sheet (not just column A - any cell with a value)
+1. The script reads all non-empty cells from columns A-C of the Legend sheet
 2. Each unique value is assigned a distinct color from a predefined palette
-3. **Color coding is applied directly to the Legend sheet** - Each cell containing a unique value is filled with its assigned color, maintaining the original cell positions
+3. **Color coding is applied directly to the Legend sheet** - Each cell containing a unique value is filled with its assigned color, maintaining the original cell positions (within columns A-C)
 4. **Case-sensitive conditional formatting rules are applied to the ENTIRE target sheet** - Uses Excel's EXACT function for case-sensitive matching. The full Excel range (A1:XFD1048576) is covered, so any cell anywhere in the sheet exactly matching a value from the Legend will be colored accordingly
 5. **All existing data in the target sheet is preserved** - Only conditional formatting is added, no data is modified
 6. The formatted workbook is saved as `<original_filename>_formatted.xlsx`
@@ -100,8 +100,9 @@ This creates `sample_rota.xlsx` with:
 ## Notes
 
 - The original file is not modified; a new "_formatted" file is created
-- **Legend sheet reads ALL cells** - The script reads values from all non-empty cells in the Legend sheet, not just column A. You can organize your legend in any layout (rows, columns, or a mix)
-- Empty cells in the Legend sheet are ignored
+- **Legend sheet reads columns A-C only** - The script reads values from all non-empty cells in columns A, B, and C of the Legend sheet. You can organize your legend across these three columns in any layout
+- Values in columns beyond C (D, E, F, etc.) are ignored
+- Empty cells in columns A-C are ignored
 - **Duplicate values** - If the same value appears in multiple cells, only the first occurrence is used (and colored)
 - **Values are case-sensitive** - The formatting uses Excel's EXACT function, so "H", "h", and "H" are treated as completely different values and will get different colors
 - The Legend sheet acts as a visual legend showing which color represents each value
@@ -109,7 +110,7 @@ This creates `sample_rota.xlsx` with:
 - Sheet names can be customized using command line options
 - **Color behavior:**
   - By default, colors from the predefined palette are assigned to each value
-  - With `--use-existing-colors`, the script preserves any colors you've manually applied to cells in the Legend sheet
+  - With `--use-existing-colors`, the script preserves any colors you've manually applied to cells in the Legend sheet (columns A-C)
   - If `--use-existing-colors` is used but no colors exist, the script falls back to palette colors
   - This allows you to customize colors by manually coloring cells in the Legend sheet before running the script
   - Colors are applied to cells at their original positions in the Legend sheet
