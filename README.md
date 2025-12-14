@@ -28,7 +28,7 @@ python3 apply_conditional_formatting.py <excel_filename> [options]
 
 ### Command Line Options
 
-- `--key-sheet NAME` - Name of the sheet containing formatting key values (default: "Formatting Key")
+- `--key-sheet NAME` - Name of the sheet containing formatting key values (default: "Legend")
 - `--target-sheet NAME` - Name of the sheet to apply formatting to (default: "Rota")
 - `--use-existing-colors` - Use existing cell colors from the key sheet instead of applying new colors from the palette
 
@@ -36,13 +36,13 @@ python3 apply_conditional_formatting.py <excel_filename> [options]
 
 Your Excel file must have exactly two sheets:
 
-1. **Formatting Key sheet** (default name: "Formatting Key") - Contains the list of unique values in column A
+1. **Legend sheet** (default name: "Legend") - Contains the list of unique values in any cells (the script reads all non-empty cells)
 2. **Target sheet** (default name: "Rota") - The sheet where conditional formatting will be applied
 
 ### Examples
 
 ```bash
-# Use default sheet names ("Formatting Key" and "Rota")
+# Use default sheet names ("Legend" and "Rota")
 python3 apply_conditional_formatting.py my_rota.xlsx
 
 # Specify custom sheet names
@@ -52,17 +52,17 @@ python3 apply_conditional_formatting.py my_file.xlsx --key-sheet "Keys" --target
 python3 apply_conditional_formatting.py my_file.xlsx --use-existing-colors
 
 # Combine custom sheet names with existing colors
-python3 apply_conditional_formatting.py my_file.xlsx --key-sheet "Legend" --use-existing-colors
+python3 apply_conditional_formatting.py my_file.xlsx --key-sheet "Formatting Key" --use-existing-colors
 ```
 
 This will create a new file called `<filename>_formatted.xlsx` with conditional formatting applied.
 
 ## How It Works
 
-1. The script reads all values from column A in the formatting key sheet
+1. The script reads all non-empty cells from the Legend sheet (not just column A - any cell with a value)
 2. Each unique value is assigned a distinct color from a predefined palette
-3. **Color coding is applied directly to the formatting key sheet** - Column A cells are filled with their assigned colors so you can see the color mapping
-4. **Case-sensitive conditional formatting rules are applied to the ENTIRE target sheet** - Uses Excel's EXACT function for case-sensitive matching. The full Excel range (A1:XFD1048576) is covered, so any cell anywhere in the sheet exactly matching a value from the formatting key will be colored accordingly
+3. **Color coding is applied directly to the Legend sheet** - Each cell containing a unique value is filled with its assigned color, maintaining the original cell positions
+4. **Case-sensitive conditional formatting rules are applied to the ENTIRE target sheet** - Uses Excel's EXACT function for case-sensitive matching. The full Excel range (A1:XFD1048576) is covered, so any cell anywhere in the sheet exactly matching a value from the Legend will be colored accordingly
 5. **All existing data in the target sheet is preserved** - Only conditional formatting is added, no data is modified
 6. The formatted workbook is saved as `<original_filename>_formatted.xlsx`
 
@@ -100,16 +100,19 @@ This creates `sample_rota.xlsx` with:
 ## Notes
 
 - The original file is not modified; a new "_formatted" file is created
-- Empty cells in the formatting key sheet are ignored
+- **Legend sheet reads ALL cells** - The script reads values from all non-empty cells in the Legend sheet, not just column A. You can organize your legend in any layout (rows, columns, or a mix)
+- Empty cells in the Legend sheet are ignored
+- **Duplicate values** - If the same value appears in multiple cells, only the first occurrence is used (and colored)
 - **Values are case-sensitive** - The formatting uses Excel's EXACT function, so "H", "h", and "H" are treated as completely different values and will get different colors
-- The formatting key sheet acts as a visual legend showing which color represents each value
+- The Legend sheet acts as a visual legend showing which color represents each value
 - All existing data in both sheets is preserved
 - Sheet names can be customized using command line options
 - **Color behavior:**
   - By default, colors from the predefined palette are assigned to each value
-  - With `--use-existing-colors`, the script preserves any colors you've manually applied to cells in the key sheet
+  - With `--use-existing-colors`, the script preserves any colors you've manually applied to cells in the Legend sheet
   - If `--use-existing-colors` is used but no colors exist, the script falls back to palette colors
-  - This allows you to customize colors by manually coloring cells in the key sheet before running the script
+  - This allows you to customize colors by manually coloring cells in the Legend sheet before running the script
+  - Colors are applied to cells at their original positions in the Legend sheet
 
 ## Removing Conditional Formatting
 

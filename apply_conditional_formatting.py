@@ -6,11 +6,11 @@ Usage:
     python3 apply_conditional_formatting.py <excel_filename> [options]
 
     Options:
-        --key-sheet NAME      Name of the formatting key sheet (default: "Formatting Key")
+        --key-sheet NAME      Name of the formatting key sheet (default: "Legend")
         --target-sheet NAME   Name of the sheet to apply formatting to (default: "Rota")
 
 The Excel file must have two sheets:
-- Formatting Key sheet: Column A contains the list of unique values
+- Legend sheet: Column A contains the list of unique values
 - Target sheet: The sheet where conditional formatting will be applied
 """
 
@@ -54,37 +54,51 @@ def get_color_palette():
 
 
 def read_formatting_key(worksheet):
-    """Read unique values from column A of the Formatting Key sheet."""
-    values = []
-    for row in worksheet.iter_rows(min_col=1, max_col=1, values_only=True):
-        if row[0] is not None and row[0] != '':
-            values.append(str(row[0]))
-    return values
-
-
-def read_existing_colors(worksheet, num_values):
     """
-    Read existing fill colors from column A cells.
+    Read unique values from all cells in the Legend sheet.
+
+    Returns:
+        Tuple of (values_list, positions_list) where positions are (row, col) tuples
+    """
+    values = []
+    positions = []
+
+    # Iterate through all cells in the used range
+    for row in worksheet.iter_rows():
+        for cell in row:
+            if cell.value is not None and cell.value != '':
+                value = str(cell.value)
+                # Only add if not already in the list (keep first occurrence)
+                if value not in values:
+                    values.append(value)
+                    positions.append((cell.row, cell.column))
+
+    return values, positions
+
+
+def read_existing_colors(worksheet, positions):
+    """
+    Read existing fill colors from cells at specified positions.
 
     Args:
         worksheet: The worksheet to read from
-        num_values: Number of values to read colors for
+        positions: List of (row, col) tuples indicating cell positions
 
     Returns:
-        Dictionary mapping row index to color hex string, or None if no color
+        Dictionary mapping index to color hex string, or None if no color
     """
     colors_map = {}
-    for row_idx in range(1, num_values + 1):
-        cell = worksheet.cell(row=row_idx, column=1)
+    for idx, (row, col) in enumerate(positions):
+        cell = worksheet.cell(row=row, column=col)
         if cell.fill and cell.fill.start_color and cell.fill.start_color.rgb:
             color = cell.fill.start_color.rgb
             # Filter out default/no colors
             if color not in ['00000000', 'FFFFFFFF', None]:
-                colors_map[row_idx - 1] = color
+                colors_map[idx] = color
     return colors_map
 
 
-def apply_conditional_formatting(filename, key_sheet_name='Formatting Key', target_sheet_name='Rota',
+def apply_conditional_formatting(filename, key_sheet_name='Legend', target_sheet_name='Rota',
                                 use_existing_colors=False):
     """
     Apply conditional formatting to the target sheet based on values
@@ -92,7 +106,7 @@ def apply_conditional_formatting(filename, key_sheet_name='Formatting Key', targ
 
     Args:
         filename: Path to the Excel file
-        key_sheet_name: Name of the sheet containing formatting key values (default: 'Formatting Key')
+        key_sheet_name: Name of the sheet containing formatting key values (default: 'Legend')
         target_sheet_name: Name of the sheet to apply formatting to (default: 'Rota')
         use_existing_colors: If True, use existing cell colors from key sheet (default: False)
     """
@@ -122,12 +136,12 @@ def apply_conditional_formatting(filename, key_sheet_name='Formatting Key', targ
         print(f"Available sheets: {wb.sheetnames}")
         return None
 
-    # Read formatting key values
+    # Read formatting key values and their positions
     key_sheet = wb[key_sheet_name]
-    unique_values = read_formatting_key(key_sheet)
+    unique_values, cell_positions = read_formatting_key(key_sheet)
 
     if not unique_values:
-        print(f"Warning: No values found in column A of '{key_sheet_name}' sheet.")
+        print(f"Warning: No values found in '{key_sheet_name}' sheet.")
         return None
 
     # Get the target sheet
@@ -139,7 +153,7 @@ def apply_conditional_formatting(filename, key_sheet_name='Formatting Key', targ
 
     if use_existing_colors:
         # Try to read existing colors from the key sheet
-        existing_colors = read_existing_colors(key_sheet, len(unique_values))
+        existing_colors = read_existing_colors(key_sheet, cell_positions)
         if existing_colors:
             print(f"\nFound {len(existing_colors)} existing color(s) in '{key_sheet_name}' sheet")
         else:
@@ -161,16 +175,16 @@ def apply_conditional_formatting(filename, key_sheet_name='Formatting Key', targ
             colors_to_use.append(color)
             print(f"  {i+1}. '{value}' -> {color} (palette)")
 
-    # Apply color coding to the Formatting Key sheet (only if not using existing colors)
+    # Apply color coding to the Legend sheet (only if not using existing colors)
     if not use_existing_colors:
         print(f"\nApplying color coding to '{key_sheet_name}' sheet...")
-        for i, value in enumerate(unique_values):
+        for i, (value, (row, col)) in enumerate(zip(unique_values, cell_positions)):
             fill = PatternFill(start_color=colors_to_use[i],
                               end_color=colors_to_use[i],
                               fill_type='solid')
 
-            # Apply fill color to the cell in column A (row i+1)
-            cell = key_sheet.cell(row=i+1, column=1)
+            # Apply fill color to the cell at its original position
+            cell = key_sheet.cell(row=row, column=col)
             cell.fill = fill
     else:
         print(f"\nPreserving existing colors in '{key_sheet_name}' sheet...")
@@ -234,8 +248,8 @@ Notes:
     parser.add_argument('filename',
                        help='Path to the Excel file')
     parser.add_argument('--key-sheet',
-                       default='Formatting Key',
-                       help='Name of the sheet containing formatting key values (default: "Formatting Key")')
+                       default='Legend',
+                       help='Name of the sheet containing formatting key values (default: "Legend")')
     parser.add_argument('--target-sheet',
                        default='Rota',
                        help='Name of the sheet to apply formatting to (default: "Rota")')
